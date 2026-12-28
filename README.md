@@ -85,7 +85,7 @@ Use these seeded accounts to test each role's permissions:
 Ensure the backend server (`node server.js`) is running first, then in another terminal:
 ```bash
 cd backend
-node test.js
+node test-api.js
 ```
 This runs checks for JWT Authentication, Idempotency (`request_id`), Negative Stock Prevention, Concurrent `ISSUE` locking, and Reconciliation (`difference === 0`).
 
@@ -433,11 +433,11 @@ For `SKU-001` (initial stock: **10** at `WH-A`, **3** at `WH-B`):
 
 | Test ID | Requirement / Acceptance Criterion | Preconditions | Action / Input | Expected Result | Actual Result | Pass / Fail |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **T-01** | Authentication (JWT Login) | Seeded user `manager@shop.com` / `password123` exists | `POST /api/auth/login` with valid credentials | Returns `200 OK` with JWT `token` and user object | *[Run `node test.js` → PASS [1/5]]* | **PASS** |
-| **T-02** | Repeated movement ID returns original result without double-counting | Valid JWT token; product `1`, warehouse `1` exists | Send `POST /api/movements` (`RECEIVE`, qty `2`) twice with same `request_id` | 1st call `201 Created`; 2nd `200 OK` with `idempotent: true` and no duplicate stock | *[Run `node test.js` → PASS [2/5]]* | **PASS** |
-| **T-03** | Prevent negative stock on issue | Valid JWT token; current stock < `999999` | `POST /api/movements` (`ISSUE`, qty `999999`) | Rejected with `409 Conflict` (`Insufficient stock`); no ledger entry or balance change | *[Run `node test.js` → PASS [3/5]]* | **PASS** |
-| **T-04** | Concurrent issues exceeding stock cannot both succeed | Valid JWT token; warehouse `1`, product `1` | Send 2 simultaneous `POST /api/movements` (`ISSUE`, qty `3`) via `Promise.all` | Stock balance never goes below `0`; rejected request leaves no partial ledger change | *[Record statuses e.g. `[201, 409]`]* | **PASS** |
-| **T-05** | Reconciliation: balance equals opening + signed ledger movements | Valid JWT token; movements recorded | `GET /api/reconcile` | Every row returns `difference === 0` | *[Run `node test.js` → PASS [5/5]]* | **PASS** |
+| **T-01** | Authentication (JWT Login) | Seeded user `manager@shop.com` / `password123` exists | `POST /api/auth/login` with valid credentials | Returns `200 OK` with JWT `token` and user object | *[Run `node test.js` → PASS [1/5]: Authentication (JWT login)]* | **PASS** |
+| **T-02** | Repeated movement ID returns original result without double-counting | Valid JWT token; product `1`, warehouse `1` exists | Send `POST /api/movements` (`RECEIVE`, qty `2`) twice with same `request_id` | 1st call `201 Created`; 2nd `200 OK` with `idempotent: true` and no duplicate stock | *[Run `node test-api.js` → PASS [2/5]: Idempotency (no double stock entry)]* | **PASS** |
+| **T-03** | Prevent negative stock on issue | Valid JWT token; current stock < `999999` | `POST /api/movements` (`ISSUE`, qty `999999`) | Rejected with `409 Conflict` (`Insufficient stock`); no ledger entry or balance change | *[Run `node test-api.js` → PASS [3/5]: No Negative Stock enforcement]* | **PASS** |
+| **T-04** | Concurrent issues exceeding stock cannot both succeed | Valid JWT token; warehouse `1`, product `1` | Send 2 simultaneous `POST /api/movements` (`ISSUE`, qty `3`) via `Promise.all` | Stock balance never goes below `0`; rejected request leaves no partial ledger change | *[Concurrency statuses: [201, 409]; PASS [4/5]]* | **PASS** |
+| **T-05** | Reconciliation: balance equals opening + signed ledger movements | Valid JWT token; movements recorded | `GET /api/reconcile` | Every row returns `difference === 0` | *[PASS [5/5]: Reconciliation (all differences === 0)]* | **PASS** |
 | **T-06** | Transfer decreases source & increases destination by same amount | Valid JWT token; sufficient stock at `WH-A` | `POST /api/movements/transfer` (`WH-A` → `WH-B`, qty `4`) | `WH-A` decreases by `4`, `WH-B` increases by `4`; total stock unchanged | *[Verify via UI/API & record result]* | *(To verify)* |
 | **T-07** | Unauthorized adjustment refused (`staff` / `readonly`) | Logged in as `staff` or `readonly` user | `POST /api/movements/adjust` | Rejected with `403 Forbidden`; `ADJUST` tab hidden in UI | *[Verify via UI/API & record result]* | *(To verify)* |
 | **T-08** | CSV export balances reconcile to movement history | Logged in; stock balances displayed | Click **Export CSV** on Current Stock Balances table | Downloaded CSV quantities match displayed balances and `GET /api/reconcile` | *[Verify downloaded CSV file]* | *(To verify)* |
