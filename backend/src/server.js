@@ -360,12 +360,16 @@ async function handleMovement(req, res) {
       if (currentQty + qty < 0) {
         throw { status: 409, message: 'Adjustment would result in negative stock' };
       }
-      await client.query(
+            await client.query(
         `INSERT INTO stock_balances (warehouse_id, product_id, quantity)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (warehouse_id, product_id)
-         DO UPDATE SET quantity = stock_balances.quantity + $3, updated_at = NOW()`,
-        [targetWarehouse, product_id, qty]
+         VALUES ($1, $2, 0)
+         ON CONFLICT (warehouse_id, product_id) DO NOTHING`,
+        [targetWarehouse, product_id]
+      );
+      await client.query(
+        `UPDATE stock_balances SET quantity = quantity + $1, updated_at = NOW()
+         WHERE warehouse_id = $2 AND product_id = $3`,
+        [qty, targetWarehouse, product_id]
       );
     }
 
