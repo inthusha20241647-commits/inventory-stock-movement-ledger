@@ -27,8 +27,8 @@ A full-stack, append-only Inventory & Stock Movement Ledger built with **React (
 
 ### Step 1: Clone the Repository
 ```bash
-git clone <your-repo-url>
-cd se-05-inventory-ledger
+git clone https://github.com/inthusha20241647-commits/inventory-stock-movement-ledger.git
+cd inventory-ledger
 ```
 
 ### Step 2: Configure the Database & Environment Variables
@@ -50,7 +50,7 @@ cd backend
 npm install
 psql -U postgres -d inventory_ledger -f schema.sql
 psql -U postgres -d inventory_ledger -f seed.sql
-node server.js
+node src/server.js
 ```
 Backend runs at **`http://localhost:5000`**.
 
