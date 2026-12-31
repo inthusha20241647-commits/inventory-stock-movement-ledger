@@ -28,7 +28,7 @@ A full-stack, append-only Inventory & Stock Movement Ledger built with **React (
 ### Step 1: Clone the Repository
 ```bash
 git clone https://github.com/inthusha20241647-commits/inventory-stock-movement-ledger.git
-cd inventory-ledger
+cd inventory-stock-movement-ledger
 ```
 
 ### Step 2: Configure the Database & Environment Variables
