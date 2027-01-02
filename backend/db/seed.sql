@@ -28,3 +28,10 @@ INSERT INTO stock_balances (warehouse_id, product_id, quantity) VALUES
   (1, 3, 0), (2, 3, 0),
   (1, 4, 0), (2, 4, 0),
   (1, 5, 0), (2, 5, 0);
+
+
+-- Users (password for all: password123)
+INSERT INTO users (email, password_hash, role) VALUES
+  ('manager@shop.com', '$2b$10$PINUtyg86tl1QeOXW10Qw.90rRPg07BIKoVKBgTVIRAvuAAXdxRGG', 'manager'),
+  ('staff@shop.com', '$2b$10$PINUtyg86tl1QeOXW10Qw.90rRPg07BIKoVKBgTVIRAvuAAXdxRGG', 'staff'),
+  ('readonly@shop.com', '$2b$10$PINUtyg86tl1QeOXW10Qw.90rRPg07BIKoVKBgTVIRAvuAAXdxRGG', 'readonly');
