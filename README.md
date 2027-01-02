@@ -6,20 +6,20 @@ A full-stack, append-only Inventory & Stock Movement Ledger built with **React (
 
 ## 1. Tech Stack & Dependency Versions
 
-* **Node.js:** v18+ (recommended v20 LTS; uses built-in `fetch` for automated tests)
+* **Node.js:** v20.19+ or v22.12+ (recommended v20 LTS; uses built-in `fetch` for automated tests)
 * **PostgreSQL:** v14+
 * **Backend (`backend/package.json`):**
-  * `express` `^4.18.2`
-  * `pg` `^8.11.3`
-  * `cors` `^2.8.5`
-  * `bcryptjs` `^2.4.3`
-  * `jsonwebtoken` `^9.0.2`
-  * `dotenv` `^16.3.1`
+  * `express` `^5.3.0`
+  * `pg` `^8.23.1`
+  * `cors` `^2.8.6`
+  * `bcryptjs` `^3.0.3`
+  * `jsonwebtoken` `^9.0.3`
+  * `dotenv` `^18.0.8`
 * **Frontend (`frontend/package.json`):**
-  * `react` `^18.2.0`
-  * `react-dom` `^18.2.0`
-  * `axios` `^1.6.0`
-  * `vite` `^5.0.0`
+  * `react` `^19.3.1`
+  * `react-dom` `^19.3.1`
+  * `axios` `^1.23.0`
+  * `vite` `^8.4.5`
 
 ---
 
@@ -48,8 +48,8 @@ JWT_SECRET=your_super_secret_jwt_key
 ```bash
 cd backend
 npm install
-psql -U postgres -d inventory_ledger -f schema.sql
-psql -U postgres -d inventory_ledger -f seed.sql
+psql -U postgres -d inventory_ledger -f db/schema.sql
+psql -U postgres -d inventory_ledger -f db/seed.sql
 node src/server.js
 ```
 Backend runs at **`http://localhost:5000`**.
@@ -82,7 +82,7 @@ Use these seeded accounts to test each role's permissions:
 ## 4. Test & Reset Commands
 
 ### Run Automated Specification Tests
-Ensure the backend server (`node server.js`) is running first, then in another terminal:
+Ensure the backend server (`node src/server.js`) is running first, then in another terminal:
 ```bash
 cd backend
 node test-api.js
@@ -93,14 +93,12 @@ This runs checks for JWT Authentication, Idempotency (`request_id`), Negative St
 To clear all test movements and restore initial stock balances:
 ```bash
 psql -U postgres -d inventory_ledger -c "TRUNCATE TABLE movement_lines, movements, stock_balances, products, warehouses, users RESTART IDENTITY CASCADE;"
-psql -U postgres -d inventory_ledger -f backend/seed.sql
+psql -U postgres -d inventory_ledger -f backend/db/seed.sql
 ```
 
 ---
 
 ## 5. ER Diagram
-
-![ER Diagram](ER.jpg)
 
 ```mermaid
 erDiagram
